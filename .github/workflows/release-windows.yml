@@ -21,20 +21,45 @@ jobs:
         with:
           node-version: 22
 
-      - name: Decode source bundle
+      - name: Verify and join six source bundle parts
         shell: pwsh
         run: |
-          $encoded = (Get-Content "source_bundle.zip.b64" -Raw).Trim()
+          $expected = @{
+            "part01.b64" = "2ca33133b3f5b00509964dded5f15aedc04e8877d2e28d6cb4285a586e9e4e12"
+            "part02.b64" = "50151da5330697eed01038592cddc8c1e69686af0163c9982cc3a9bcf7fe00a4"
+            "part03.b64" = "93c593e8744ef02660d47b1ff7542c9d17fe82331efb3bb9b22873a9ce2bc679"
+            "part04.b64" = "a48144f3bd730928f9e5cddb6e1b2ef9cbeca57ca4e30031f73269428cb6ce31"
+            "part05.b64" = "0431e28e3ce74ffb4de7c130a9d8c86f9a4d0452f56283c69d8f7c3a442b2952"
+            "part06.b64" = "c0b1c5d5e73c19dafe0fe105a973f28fc99f8da9ad56bf647d501d3b60fc948e"
+          }
+          $parts = @()
+          foreach ($name in @("part01.b64","part02.b64","part03.b64","part04.b64","part05.b64","part06.b64")) {
+            $path = Join-Path "source_bundle" $name
+            if (-not (Test-Path $path)) { throw "Missing source bundle part: $path" }
+            $actual = (Get-FileHash $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -ne $expected[$name]) { throw "Checksum mismatch for $name. Expected $($expected[$name]), got $actual" }
+            $parts += (Get-Content $path -Raw).Trim()
+            Write-Host "Verified $name"
+          }
+
+          $encoded = $parts -join ""
           $zipPath = Join-Path $env:RUNNER_TEMP "live-studio-source.zip"
           [System.IO.File]::WriteAllBytes($zipPath, [Convert]::FromBase64String($encoded))
+          $zipHash = (Get-FileHash $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($zipHash -ne "25ae84267e88b97ba1ddc206b2071979fb63504d39ff622ac4947ede2011af8d") {
+            throw "The assembled source ZIP checksum is invalid."
+          }
+
           $extractPath = Join-Path $env:RUNNER_TEMP "live-studio-source"
           if (Test-Path $extractPath) { Remove-Item $extractPath -Recurse -Force }
           Expand-Archive -Path $zipPath -DestinationPath $extractPath -Force
           $packageFile = Get-ChildItem -Path $extractPath -Filter "package.json" -Recurse | Select-Object -First 1
-          if (-not $packageFile) { throw "package.json not found in source bundle." }
+          if (-not $packageFile) { throw "package.json not found in source ZIP." }
           $appPath = $packageFile.Directory.FullName
+          $package = Get-Content $packageFile.FullName -Raw | ConvertFrom-Json
+          if ($package.version -ne "0.9.6") { throw "Expected app version 0.9.6, found $($package.version)." }
           "APP_PATH=$appPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          Write-Host "Application source: $appPath"
+          Write-Host "Source ZIP verified; app version $($package.version)"
 
       - name: Install dependencies
         shell: pwsh
@@ -44,7 +69,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "npm install failed." }
           Pop-Location
 
-      - name: Validate source
+      - name: Validate JavaScript
         shell: pwsh
         run: |
           Push-Location $env:APP_PATH
@@ -54,7 +79,7 @@ jobs:
           node --check desktop/preload.cjs
           Pop-Location
 
-      - name: Build and publish Windows installer and update feed
+      - name: Build and publish Windows installer and auto-update feed
         shell: pwsh
         run: |
           Push-Location $env:APP_PATH
