@@ -1,28 +1,41 @@
 # LIVE Studio — Automatic Windows Updates
 
-Repository phát hành ứng dụng LIVE Studio cho TikTok LIVE.
+Repository phát hành Windows Desktop cho LIVE Studio (TikTok LIVE).
 
-## Cách phát hành bản Windows đầu tiên
-1. Mở tab **Actions** của repository và cho phép workflow chạy.
-2. Chọn workflow **Build and publish LIVE Studio for Windows**.
-3. Chọn **Run workflow** trên nhánh `main`.
-4. Workflow giải mã source bundle, cài dependencies, kiểm tra JavaScript và build Windows NSIS installer.
-5. GitHub Release sẽ chứa Setup.exe cùng metadata `latest.yml` để ứng dụng đang cài kiểm tra bản mới.
+## Source đang được chuẩn bị
+Mã nguồn v0.9.6 nằm trong sáu phần Base64:
+- `source_bundle/part01.b64`
+- `source_bundle/part02.b64`
+- `source_bundle/part03.b64`
+- `source_bundle/part04.b64`
+- `source_bundle/part05.b64`
+- `source_bundle/part06.b64`
 
-## Source bundle
-Mã nguồn ứng dụng được đóng gói trong `source_bundle.zip.b64`. Đây là base64 của ZIP source, workflow sẽ giải mã trong runner Windows trước khi build. Không chứa file `.env`, API key, dữ liệu người dùng hay `node_modules`.
+Workflow kiểm tra SHA-256 của từng phần, ghép thành ZIP, kiểm tra SHA-256 tổng thể rồi mới giải nén và build. Gói nguồn không chứa `.env`, API key, dữ liệu người dùng hoặc `node_modules`.
 
-## Cấu hình trong ứng dụng
-Trong LIVE Studio Desktop, mở **Thiết lập cập nhật tự động** và nhập:
+## Tạo bản Windows đầu tiên
+1. Mở tab **Actions**.
+2. Chọn **Build and publish LIVE Studio for Windows**.
+3. Nhấn **Run workflow** trên nhánh `main`.
+4. Chờ job kiểm tra source, cài dependencies, kiểm tra JavaScript và build NSIS.
+5. Khi job thành công, GitHub Releases sẽ có Setup.exe và metadata `latest.yml`.
+
+## Cấu hình cập nhật trong LIVE Studio
+Trong ứng dụng Windows, mở **Thiết lập cập nhật tự động** và nhập:
 - GitHub owner: `mainca21`
 - Repository: `Live-studio-releases`
 
-Ứng dụng dùng GitHub Releases để kiểm tra và tải bản cập nhật. Repository cần để Public để không cần nhúng token GitHub vào ứng dụng.
+Ứng dụng dùng public GitHub Releases để tìm và tải cập nhật, không cần đưa GitHub token vào ứng dụng.
 
-## Phát hành các phiên bản sau
-Khi source bundle được cập nhật, chạy workflow từ tab Actions. Trước mỗi lần phát hành, tăng `version` trong `package.json` bên trong ZIP và đặt đúng version mới. Không commit `.env` hoặc credentials.
+## Phát hành bản mới
+Khi source đã được cập nhật:
+1. Tăng `version` trong `package.json`.
+2. Đóng gói source ZIP mới và cập nhật sáu phần `source_bundle/part*.b64` cùng SHA-256 mới trong workflow.
+3. Chạy workflow thủ công hoặc push tag `v*`.
+4. GitHub Actions tạo installer Windows và update feed tương ứng.
 
-## Lưu ý
-- Build installer chạy trên GitHub Actions Windows runner.
+## Lưu ý an toàn và vận hành
+- Repository Public là cần thiết để ứng dụng người dùng tải update mà không nhúng token.
 - Chưa có code-signing certificate; Windows SmartScreen có thể cảnh báo nhà phát hành chưa xác minh.
-- GitHub Releases là nguồn tải installer/update feed. Người dùng cuối chỉ cần bấm cập nhật trong ứng dụng, không phải tải ZIP source.
+- Cấu hình AI/dịch và dữ liệu LIVE nằm trong AppData của máy, không thuộc repository phát hành.
+- Connector TikTok LIVE là adapter cộng đồng không chính thức; kiểm tra bằng tài khoản LIVE thực tế sau khi cài.
