@@ -2,9 +2,6 @@ name: Build and publish LIVE Studio for Windows
 
 on:
   workflow_dispatch:
-  push:
-    tags:
-      - "v*"
 
 permissions:
   contents: write
@@ -15,6 +12,8 @@ jobs:
     steps:
       - name: Checkout release repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
@@ -24,13 +23,15 @@ jobs:
       - name: Verify and extract source ZIP
         shell: pwsh
         run: |
-          $zipPath = "source_bundle/live-studio-windows-subathon-v0.9.6.zip"
+          $zipPath = "source_bundle/live-studio-windows-dtstyle-v0.9.7.zip"
           if (-not (Test-Path $zipPath)) {
-            throw "Upload source_bundle/live-studio-windows-subathon-v0.9.6.zip to this repository first."
+            throw "Upload source_bundle/live-studio-windows-dtstyle-v0.9.7.zip to this repository first."
           }
           $actual = (Get-FileHash $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
-          $expected = "25ae84267e88b97ba1ddc206b2071979fb63504d39ff622ac4947ede2011af8d"
-          if ($actual -ne $expected) { throw "Source ZIP checksum mismatch. Please upload the exact v0.9.6 source ZIP." }
+          $expected = "11663ee1bdf7d1fd8aad7897997b1e763ea5ec519aedf9ae5aad1c9138f157a8"
+          if ($actual -ne $expected) {
+            throw "Source ZIP checksum mismatch. Upload the exact LIVE Studio v0.9.7 source ZIP."
+          }
 
           $extractPath = Join-Path $env:RUNNER_TEMP "live-studio-source"
           if (Test-Path $extractPath) { Remove-Item $extractPath -Recurse -Force }
@@ -39,9 +40,27 @@ jobs:
           if (-not $packageFile) { throw "package.json not found in source ZIP." }
           $appPath = $packageFile.Directory.FullName
           $package = Get-Content $packageFile.FullName -Raw | ConvertFrom-Json
-          if ($package.version -ne "0.9.6") { throw "Expected app version 0.9.6, found $($package.version)." }
+          if ($package.version -ne "0.9.7") {
+            throw "Expected app version 0.9.7, found $($package.version)."
+          }
           "APP_PATH=$appPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "APP_VERSION=$($package.version)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           Write-Host "Source ZIP verified; app version $($package.version)"
+
+      - name: Create version tag before publishing
+        shell: pwsh
+        run: |
+          $tag = "v$env:APP_VERSION"
+          git fetch origin --tags
+          $existing = git ls-remote --tags origin "refs/tags/$tag"
+          if ($existing) {
+            Write-Host "Tag $tag already exists; reusing it."
+          } else {
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a $tag -m "LIVE Studio $tag"
+            git push origin $tag
+          }
 
       - name: Install dependencies
         shell: pwsh
@@ -72,3 +91,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_OWNER: ${{ github.repository_owner }}
           GH_REPO: ${{ github.event.repository.name }}
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
