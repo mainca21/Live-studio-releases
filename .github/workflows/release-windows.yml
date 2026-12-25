@@ -23,14 +23,14 @@ jobs:
       - name: Verify and extract source ZIP
         shell: pwsh
         run: |
-          $zipPath = "source_bundle/live-studio-windows-gaming-pro-v0.10.2.zip"
+          $zipPath = "source_bundle/live-studio-windows-gaming-pro-v0.10.3.zip"
           if (-not (Test-Path $zipPath)) {
-            throw "Upload source_bundle/live-studio-windows-gaming-pro-v0.10.2.zip to this repository first."
+            throw "Upload source_bundle/live-studio-windows-gaming-pro-v0.10.3.zip to this repository first."
           }
           $actual = (Get-FileHash $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
-          $expected = "5fd487010c96ae46db0b9e35c988c0c5e5008c582c2063d77d1a67f7272cf3b0"
+          $expected = "29b7fdf5d9034834cc1c0c9cef13710a8e32ae07e9b54c6b026bf3d88a56cdbd"
           if ($actual -ne $expected) {
-            throw "Source ZIP checksum mismatch. Upload the exact LIVE Studio v0.10.2 source ZIP."
+            throw "Source ZIP checksum mismatch. Upload the exact LIVE Studio v0.10.3 source ZIP."
           }
 
           $extractPath = Join-Path $env:RUNNER_TEMP "live-studio-source"
@@ -40,8 +40,8 @@ jobs:
           if (-not $packageFile) { throw "package.json not found in source ZIP." }
           $appPath = $packageFile.Directory.FullName
           $package = Get-Content $packageFile.FullName -Raw | ConvertFrom-Json
-          if ($package.version -ne "0.10.2") {
-            throw "Expected app version 0.10.2, found $($package.version)."
+          if ($package.version -ne "0.10.3") {
+            throw "Expected app version 0.10.3, found $($package.version)."
           }
           "APP_PATH=$appPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "APP_VERSION=$($package.version)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
