@@ -96,7 +96,7 @@ jobs:
             throw "Missing resources/app-update.yml. Auto-update config was not embedded in this app build."
           }
           $embeddedText = Get-Content $embeddedUpdateConfig -Raw
-          if ($embeddedText -notmatch "provider:\\s*github" -or $embeddedText -notmatch "owner:\\s*mainca21" -or $embeddedText -notmatch "repo:\\s*Live-studio-releases") {
+          if ($embeddedText -notmatch "provider:\s*github" -or $embeddedText -notmatch "owner:\s*mainca21" -or $embeddedText -notmatch "repo:\s*Live-studio-releases") {
             throw "Embedded app-update.yml does not point to mainca21/Live-studio-releases."
           }
           Write-Host "Verified embedded app-update.yml for mainca21/Live-studio-releases."
