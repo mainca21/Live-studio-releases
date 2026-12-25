@@ -1,8 +1,8 @@
-# LIVE Studio — v0.10.6 DT Creator Workspace · Gaming Pro Red
+# LIVE Studio — v0.10.7 DT Creator Workspace · Gaming Pro Red
 
 Bản thiết kế lại nhóm hiệu ứng quà tặng theo bố cục thư viện / sân khấu / bảng thiết lập, dựa trên 12 ảnh DT-STUDIO do người dùng cung cấp. Giao diện và code được viết riêng cho LIVE STUDIO; không sao chép thương hiệu, nội dung khóa gói hoặc mã nguồn DT-STUDIO.
 
-## Giao diện v0.10.6
+## Giao diện v0.10.7
 - Thư viện hiệu ứng bên trái với tìm kiếm, phân nhóm và chọn công cụ.
 - Sân khấu preview trung tâm, chuyển đổi 1080×1920 / 1920×1080.
 - Bảng thiết lập bên phải với 4 tab: Cấu hình, Hiển thị, Âm thanh và Nâng cao.
@@ -45,12 +45,12 @@ Bản thiết kế lại nhóm hiệu ứng quà tặng theo bố cục thư vi�
 
 ## Upload source và build Windows Setup.exe
 Upload source ZIP chính xác tại:
-source_bundle/live-studio-windows-gaming-pro-v0.10.6.zip
+source_bundle/live-studio-windows-gaming-pro-v0.10.7.zip
 
 1. Mở tab Actions.
 2. Chọn Build and publish LIVE Studio for Windows.
 3. Chọn Run workflow trên nhánh main.
-4. Workflow kiểm tra SHA-256 và version 0.10.6, cài dependencies, kiểm tra JavaScript, xác nhận resources/app-update.yml, tạo Setup.exe, .blockmap, latest.yml.
+4. Workflow kiểm tra SHA-256 và version 0.10.7, cài dependencies, kiểm tra JavaScript, xác nhận resources/app-update.yml, tạo Setup.exe, .blockmap, latest.yml.
 5. Workflow xác minh đủ cả ba asset trong Release trước khi báo thành công.
 
 ## Cập nhật tự động
@@ -61,3 +61,11 @@ Trong ứng dụng, GitHub owner: mainca21, Repository: Live-studio-releases.
 - Không đưa .env, API key, token, cookie, thông tin đăng nhập TikTok hoặc dữ liệu LIVE riêng lên repository.
 - Chưa có code-signing certificate nên Windows SmartScreen có thể cảnh báo nhà phát hành chưa xác minh.
 - Đây là công cụ cộng đồng độc lập, không phải ứng dụng chính thức của TikTok hay DT-STUDIO.
+
+## v0.10.7 — Sửa giao diện bị lồng
+- Trang Hiệu ứng quà tặng chuyển thành workspace độc lập trong vùng nội dung chính.
+- Giữ một sidebar điều hướng toàn ứng dụng; thư viện hiệu ứng là thanh công cụ theo ngữ cảnh của trang Hiệu ứng.
+- Khi mở Hiệu ứng quà, ẩn các phần Tổng quan không liên quan; chỉ giữ header gọn và workspace ba cột Thư viện / Sân khấu / Thiết lập.
+- Khi chuyển sang Tổng quan hoặc các mục khác, bố cục trang thường được khôi phục.
+- Giữ nguyên ID, handler, connector LIVE, preset, TTS, Soundboard và các luật Gift ID.
+- Đã kiểm tra 267 ID HTML không trùng, 234 tham chiếu DOM không thiếu, CSS parse và 10 test Node.js.
