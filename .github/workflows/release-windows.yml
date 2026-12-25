@@ -23,14 +23,14 @@ jobs:
       - name: Verify and extract source ZIP
         shell: pwsh
         run: |
-          $zipPath = "source_bundle/live-studio-windows-gaming-pro-v0.10.1.zip"
+          $zipPath = "source_bundle/live-studio-windows-gaming-pro-v0.10.2.zip"
           if (-not (Test-Path $zipPath)) {
-            throw "Upload source_bundle/live-studio-windows-gaming-pro-v0.10.1.zip to this repository first."
+            throw "Upload source_bundle/live-studio-windows-gaming-pro-v0.10.2.zip to this repository first."
           }
           $actual = (Get-FileHash $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
-          $expected = "f79d0ecc3320ee2e47b54a959ca7f327aa9aa6effc5382d6903f4ce9ee70152c"
+          $expected = "5fd487010c96ae46db0b9e35c988c0c5e5008c582c2063d77d1a67f7272cf3b0"
           if ($actual -ne $expected) {
-            throw "Source ZIP checksum mismatch. Upload the exact LIVE Studio v0.10.1 source ZIP."
+            throw "Source ZIP checksum mismatch. Upload the exact LIVE Studio v0.10.2 source ZIP."
           }
 
           $extractPath = Join-Path $env:RUNNER_TEMP "live-studio-source"
@@ -40,8 +40,8 @@ jobs:
           if (-not $packageFile) { throw "package.json not found in source ZIP." }
           $appPath = $packageFile.Directory.FullName
           $package = Get-Content $packageFile.FullName -Raw | ConvertFrom-Json
-          if ($package.version -ne "0.10.1") {
-            throw "Expected app version 0.10.1, found $($package.version)."
+          if ($package.version -ne "0.10.2") {
+            throw "Expected app version 0.10.2, found $($package.version)."
           }
           "APP_PATH=$appPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "APP_VERSION=$($package.version)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
@@ -80,14 +80,27 @@ jobs:
           node --check desktop/preload.cjs
           Pop-Location
 
-      - name: Build installer locally (do not publish from electron-builder)
+      - name: Build installer locally (embed GitHub update feed, do not publish)
         shell: pwsh
+        env:
+          GH_OWNER: mainca21
+          GH_REPO: Live-studio-releases
         run: |
           Push-Location $env:APP_PATH
           npx electron-builder --config electron-builder.config.cjs --win nsis --x64 --publish never
           if ($LASTEXITCODE -ne 0) { throw "Windows build failed." }
 
           $dist = Join-Path $env:APP_PATH "dist"
+          $embeddedUpdateConfig = Join-Path $dist "win-unpacked/resources/app-update.yml"
+          if (-not (Test-Path $embeddedUpdateConfig)) {
+            throw "Missing resources/app-update.yml. Auto-update config was not embedded in this app build."
+          }
+          $embeddedText = Get-Content $embeddedUpdateConfig -Raw
+          if ($embeddedText -notmatch "provider:\\s*github" -or $embeddedText -notmatch "owner:\\s*mainca21" -or $embeddedText -notmatch "repo:\\s*Live-studio-releases") {
+            throw "Embedded app-update.yml does not point to mainca21/Live-studio-releases."
+          }
+          Write-Host "Verified embedded app-update.yml for mainca21/Live-studio-releases."
+
           $sourceInstaller = Get-ChildItem $dist -Filter "*Windows-Setup.exe" | Select-Object -First 1
           if (-not $sourceInstaller) { throw "Windows Setup.exe was not produced." }
           $sourceBlockmap = Get-ChildItem $dist -Filter "*Windows-Setup.exe.blockmap" | Select-Object -First 1
