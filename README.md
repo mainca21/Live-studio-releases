@@ -2,26 +2,30 @@
 
 Repository phát hành ứng dụng LIVE Studio cho TikTok LIVE.
 
-## Bản mới: v0.9.8 — Creator Cockpit
+## Bản mới: v0.9.9 — Creator Toolkit
 Upload source ZIP chính xác tại:
-`source_bundle/live-studio-windows-creator-cockpit-v0.9.8.zip`
+`source_bundle/live-studio-windows-creator-toolkit-v0.9.9.zip`
 
-Workflow kiểm tra SHA-256 và version trong `package.json` trước khi build. ZIP v0.9.8 không chứa `.env`, API key, dữ liệu người dùng hoặc `node_modules`.
+Workflow kiểm tra SHA-256 và version trong `package.json` trước khi build. ZIP không chứa `.env`, API key, dữ liệu người dùng hay `node_modules`.
 
-## Tính năng v0.9.8
-- Dashboard Creator Cockpit làm mới, thẻ số liệu và trạng thái kết nối LIVE.
-- Tìm kiếm và lọc sự kiện trực tiếp theo loại, người xem, bình luận hoặc tên quà.
-- Lời cảm ơn có mẫu riêng theo quà và biến cá nhân hoá.
-- Cột mốc kim cương và tuỳ chọn đọc lời chúc.
-- Vinh danh khi đổi người dẫn đầu Top 1.
-- Giới hạn âm thanh quà tặng theo số kim cương.
-- TikTok LIVE Only, chế độ LITE; không tích hợp OBS/Browser Source.
+## Tính năng v0.9.9
+- Creator Cockpit dark UI và thư viện công cụ Creator.
+- URL effect theo Gift ID hoặc tên quà, kiểm tra URL, hiển thị trong iframe sandbox.
+- Soundboard nhiều file theo Gift ID/tên quà, lưu cục bộ bằng IndexedDB, giới hạn 12 file / 80 MB.
+- Top 3 món quà và Top 3 người tặng.
+- Combo quà, mục tiêu quà riêng, mục tiêu kim cương, Subathon, PK/Kill, ticker và dải bình luận trong sân khấu xem trước của ứng dụng.
+- Đếm ngược sự kiện.
+- Preset Cân bằng / Chơi game nhẹ / Tương tác nhiều; nhập và xuất JSON để chia sẻ.
+- Nhập comment được chuẩn bị trong Google Docs vào bảng ghi chú cục bộ.
+- Hiệu ứng Hũ quà, Cây quà, Pháo hoa, Côn trùng, Troll và Cầu trượt quà.
+- Giữ giveaway, poll, lucky wheel, TTS, dịch comment (nếu đã cấu hình provider), mục tiêu và lịch sử phiên LIVE.
+- TikTok LIVE Only; không tích hợp điều khiển OBS hoặc Browser Source.
 
 ## Build Windows Setup.exe và tạo Release
 1. Mở tab **Actions**.
 2. Chọn **Build and publish LIVE Studio for Windows**.
 3. Chọn **Run workflow** trên nhánh `main`.
-4. Workflow xác minh ZIP, giải nén, tạo tag `v0.9.8`, cài dependencies, kiểm tra JavaScript và build NSIS.
+4. Workflow xác minh ZIP, giải nén, tạo tag `v0.9.9`, cài dependencies, kiểm tra JavaScript và build NSIS.
 5. Khi thành công, GitHub Releases sẽ có Setup.exe, `latest.yml` và `.blockmap`.
 
 ## Cấu hình cập nhật trong ứng dụng
@@ -31,8 +35,12 @@ Trong LIVE Studio Desktop, mở **Thiết lập cập nhật tự động** và 
 
 Ứng dụng dùng public GitHub Releases để kiểm tra và tải cập nhật, không cần nhúng GitHub token vào ứng dụng.
 
+## Các mục cần tích hợp riêng
+Google Docs API đồng bộ trực tiếp, Google AI/giọng Premium, dịch Speech, donate SePay webhook và chuyển video thành âm thanh cần dịch vụ/credentials hoặc hạ tầng riêng. Giao diện không hiển thị các mục này như đã kết nối.
+Các lớp Overlay hiện là bản xem trước trong ứng dụng, không phải video output đưa lên TikTok. Chế độ LITE tắt hiệu ứng, âm thanh, TTS, URL effect và tác vụ phụ để ưu tiên tài nguyên cho game.
+
 ## Phát hành phiên bản sau
-1. Tăng `version` trong `package.json` của source.
+1. Tăng `version` trong `package.json`.
 2. Tạo ZIP source mới, cập nhật đường dẫn và SHA-256 trong workflow.
 3. Upload ZIP mới vào `source_bundle/`.
 4. Chạy workflow thủ công trong tab Actions.
