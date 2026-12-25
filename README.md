@@ -1,63 +1,65 @@
-# LIVE Studio — v0.10.8 · DT-inspired Creator Menu
+# LIVE Studio — v0.10.9 · Effects Output Fix
 
-Bản nâng cấp menu và kiến trúc trang theo danh mục DT-STUDIO, viết riêng cho LIVE STUDIO Gaming Pro. Tham khảo các ảnh menu do người dùng cung cấp; không sao chép mã nguồn hoặc hệ thống gói khóa.
+Bản sửa lỗi “không có hiệu ứng” cho LIVE STUDIO Gaming Pro, TikTok LIVE Only.
 
-## 15 khu vực điều hướng
-1. **Bảng tin Home** — phòng hiện tại, thống kê và feed sự kiện.
-2. **Kết Nối Live** — kết nối TikTok LIVE theo username và xem trạng thái.
-3. **Hiệu ứng 3D** — thư viện hiệu ứng, preview trung tâm, thiết lập theo Gift ID.
-4. **Chị Google** — TTS, giọng tiếng Việt, chào và cảm ơn tự động.
-5. **Công Cụ Live** — mục tiêu, Subathon, mini game, PK và Creator Toolkit.
-6. **Sound Board** — quản lý âm thanh theo Gift ID/tên quà bằng IndexedDB.
-7. **Nâng Cấp Gói** — trang thông tin Community và tính năng cần backend; chưa có thanh toán/license.
-8. **Cửa Hàng** — lựa chọn theme cục bộ, chưa có marketplace trực tuyến.
-9. **Kho Hiệu Ứng** — tổng hợp tài nguyên cục bộ, luật hiệu ứng và URL.
-10. **Test Quà** — giả lập Gift ID/tên/người tặng/số lượng/kim cương; không phát vào socket hay sửa thống kê LIVE.
-11. **Thống kê Stream** — bảng xếp hạng, KPI phiên và lịch sử xuất CSV/JSON.
-12. **Giới thiệu bạn bè** — sao chép lời mời và mở trang dự án; chưa có mã giới thiệu/thưởng.
-13. **Hướng Dẫn** — hướng dẫn kết nối, hiệu ứng, TTS, Sound Board, LITE và cập nhật.
-14. **Cài Đặt** — thông tin phòng, dữ liệu và cấu hình GitHub updater.
-15. **FAQ** — hướng xử lý lỗi thường gặp.
+## Vì sao trước đây không thấy hiệu ứng?
+- Các hiệu ứng trước đây chỉ xuất hiện trong trang Hiệu ứng 3D bên trong ứng dụng; trang khác không hiển thị preview.
+- Chế độ Gaming Lite có các CSS cũ tắt toàn bộ chuyển động trang, khiến hiệu ứng thử cũng bị dừng.
+- Preview bên trong ứng dụng không tự được ghép vào hình ảnh phát TikTok.
 
-## Kiến trúc giao diện
-- Một sidebar toàn ứng dụng, một topbar và một vùng nội dung chính.
-- Mỗi mục menu có một trang ứng dụng riêng; không lồng dashboard vào dashboard.
-- Trang Hiệu ứng 3D có thư viện / sân khấu / thiết lập theo ngữ cảnh.
-- Liên kết chuyển trang được định tuyến qua app pages, kể cả từ các nút nội bộ.
-- Chế độ Gaming Lite và TikTok LIVE connector được giữ lại.
+## Thay đổi v0.10.9
+- Thêm **cửa sổ Effects Output** riêng, trong suốt, không khung, có thể capture như một cửa sổ Windows.
+- Cửa sổ output tự kết nối cùng backend Socket.IO và join đúng room LIVE; nhận gift event thật độc lập với trang đang mở.
+- Nút **Mở cửa sổ hiệu ứng** trong trang Hiệu ứng 3D.
+- Nút test từng hiệu ứng / test cả 8 / Test Quà được gửi qua BroadcastChannel tới output window.
+- Gaming Lite không còn CSS wildcard khóa mọi animation; quà thật hiện dưới dạng thẻ nhẹ, không âm thanh/TTS/URL effect.
+- Nút thử thủ công có thể chạy animation trong preview kể cả khi Gaming Lite bật.
+- Output giới hạn 1 thẻ trong Lite, tối đa 5 hiệu ứng đồng thời ở chế độ đầy đủ (cấu hình có thể điều chỉnh).
+- Giữ nguyên Gift ID rules, Troll rules, URL validation HTTPS, Soundboard, Top 3 và các menu 15 trang.
 - Không tích hợp OBS hoặc Browser Source.
 
-## Tính minh bạch
-- Nâng cấp gói, marketplace trực tuyến và giới thiệu có thưởng chưa có backend. Các trang hiện chỉ hiển thị thông tin hoặc thao tác cục bộ.
-- Test Quà dùng dữ liệu mô phỏng, không giả làm sự kiện TikTok thật.
-- Preview hiệu ứng hiển thị bên trong LIVE STUDIO; chưa phải video output tới người xem TikTok.
-- Các dịch vụ AI cloud, dịch giọng nói, SePay webhook cần API/tài khoản/máy chủ riêng.
+## Cách đưa hiệu ứng vào livestream TikTok
+1. Mở LIVE Studio Desktop v0.10.9.
+2. Vào **Hiệu ứng 3D**.
+3. Nhấn **Mở cửa sổ hiệu ứng**.
+4. Trong TikTok LIVE Studio, thêm nguồn **Window Capture / Capture Window** (tên có thể khác theo phiên bản).
+5. Chọn cửa sổ **LIVE Studio Effects Output**.
+6. Chạy thử 8 hiệu ứng; sau đó test một quà thật khi TikTok LIVE đang kết nối.
 
-## Build Windows Setup.exe và cập nhật tự động
+Cửa sổ output là một bề mặt hiển thị riêng của LIVE STUDIO; không cần OBS/Browser Source. Cần thử trên Windows/TikTok LIVE Studio thực tế để xác nhận cách capture và alpha trong bản TikTok bạn đang dùng. Nếu nguồn capture hiển thị nền đen hoặc không nhận cửa sổ trong suốt, gửi ảnh phần chọn nguồn để điều chỉnh theo phiên bản của bạn.
+
+## Chế độ Gaming Lite
+- Quà thật vẫn được hiển thị ở dạng thẻ chuyển động nhẹ.
+- Tắt âm thanh quà, TTS, URL effect và các hoạt ảnh nặng.
+- Preview thủ công vẫn chạy được để kiểm tra hiệu ứng.
+- Full mode giới hạn số hiệu ứng đang chạy đồng thời.
+
+## Kết quả kiểm thử source
+- 22/22 bài test Node.js: đạt.
+- 6 file JavaScript qua `node --check`: đạt.
+- Chromium smoke test cho cửa sổ output: 8/8 kiểu hiệu ứng sinh DOM và animation.
+- Gift event socket join đúng room; output nhận event qua handler mô phỏng.
+- Gaming Lite: 0 particle, chạy animation nhẹ `liteOutGift`.
+- Không có JavaScript runtime error trong smoke test.
+- Đây là test giả lập, chưa phải kiểm thử bằng tài khoản TikTok LIVE thật.
+
+## Upload source và build Windows Setup.exe
 Upload source ZIP chính xác tại:
-`source_bundle/live-studio-windows-gaming-pro-v0.10.8.zip`
+`source_bundle/live-studio-windows-gaming-pro-v0.10.9.zip`
 
-1. Mở tab **Actions**.
+1. Mở GitHub Actions.
 2. Chọn **Build and publish LIVE Studio for Windows**.
 3. Chọn **Run workflow** trên nhánh `main`.
-4. Workflow xác minh SHA-256 và version 0.10.8, cài dependencies, kiểm tra JavaScript, xác nhận `resources/app-update.yml`, build Setup.exe, blockmap và `latest.yml`.
-5. Workflow xác minh đủ ba asset trong GitHub Release trước khi báo thành công.
+4. Workflow kiểm tra SHA-256 và version 0.10.9, cài dependencies, kiểm tra JavaScript, xác nhận `resources/app-update.yml`, build Setup.exe và upload tuần tự Setup.exe, blockmap, `latest.yml`.
+5. Workflow xác minh đủ cả ba asset trước khi báo thành công.
 
-Ứng dụng dùng:
-- GitHub owner: `mainca21`
-- Repository: `Live-studio-releases`
+## Cập nhật tự động
+GitHub owner: `mainca21`
+Repository: `Live-studio-releases`
 
-## Kiểm thử source v0.10.8
-- 14/14 bài kiểm thử Node.js: đạt.
-- JavaScript server, client, desktop main/preload: `node --check` đạt.
-- 15 mục menu ↔ 15 trang: khớp.
-- Một sidebar, một main workspace.
-- 306 ID HTML duy nhất, không trùng.
-- 256 tham chiếu ID tĩnh trong app.js, không thiếu.
-- 4 file CSS được phân tích, 0 lỗi cú pháp.
-- ZIP source không chứa `.env`, `node_modules`, dữ liệu LIVE hoặc build output.
-
-## An toàn
+## An toàn và giới hạn
 - Không commit `.env`, API key, token, cookie hoặc thông tin đăng nhập TikTok.
-- Chưa có code-signing certificate; Windows SmartScreen có thể hiển thị cảnh báo.
-- Đây là dự án cộng đồng độc lập, không phải ứng dụng chính thức của TikTok hay DT-STUDIO.
+- Chưa có code-signing certificate; Windows có thể hiển thị SmartScreen.
+- Hũ/cây/pháo hoa/côn trùng/Troll/cầu trượt hiện là DOM/CSS animation, không phải mô phỏng vật lý 3D.
+- Soundboard/URL effect cần được thử lại trên máy Windows cài đặt thực tế.
+- Đây là công cụ cộng đồng độc lập, không phải ứng dụng chính thức của TikTok hoặc DT-STUDIO.
