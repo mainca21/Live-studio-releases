@@ -28,7 +28,7 @@ jobs:
             throw "Upload source_bundle/live-studio-windows-creator-cockpit-v0.9.8.zip to this repository first."
           }
           $actual = (Get-FileHash $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
-          $expected = "b28176a2e8234b23a424a85d6a2b08af1e6d4f593d1d8845358594041da53480"
+          $expected = "1e813117818db863d14abcddd874c688d510f965acf61914f42eac61fd9f6081"
           if ($actual -ne $expected) {
             throw "Source ZIP checksum mismatch. Upload the exact LIVE Studio v0.9.8 source ZIP."
           }
