@@ -2,17 +2,26 @@
 
 Repository phát hành ứng dụng LIVE Studio cho TikTok LIVE.
 
-## Bản mới: v0.9.7 — giao diện Creator Studio mới
-Upload ZIP source chính xác tại:
-`source_bundle/live-studio-windows-dtstyle-v0.9.7.zip`
+## Bản mới: v0.9.8 — Creator Cockpit
+Upload source ZIP chính xác tại:
+`source_bundle/live-studio-windows-creator-cockpit-v0.9.8.zip`
 
-Workflow kiểm tra SHA-256 và version trong `package.json` trước khi build. ZIP v0.9.7 không chứa `.env`, API key, dữ liệu người dùng hoặc `node_modules`.
+Workflow kiểm tra SHA-256 và version trong `package.json` trước khi build. ZIP v0.9.8 không chứa `.env`, API key, dữ liệu người dùng hoặc `node_modules`.
+
+## Tính năng v0.9.8
+- Dashboard Creator Cockpit làm mới, thẻ số liệu và trạng thái kết nối LIVE.
+- Tìm kiếm và lọc sự kiện trực tiếp theo loại, người xem, bình luận hoặc tên quà.
+- Lời cảm ơn có mẫu riêng theo quà và biến cá nhân hoá.
+- Cột mốc kim cương và tuỳ chọn đọc lời chúc.
+- Vinh danh khi đổi người dẫn đầu Top 1.
+- Giới hạn âm thanh quà tặng theo số kim cương.
+- TikTok LIVE Only, chế độ LITE; không tích hợp OBS/Browser Source.
 
 ## Build Windows Setup.exe và tạo Release
 1. Mở tab **Actions**.
 2. Chọn **Build and publish LIVE Studio for Windows**.
 3. Chọn **Run workflow** trên nhánh `main`.
-4. Workflow xác minh ZIP, giải nén, tạo tag `v0.9.7`, cài dependencies, kiểm tra JavaScript và build NSIS.
+4. Workflow xác minh ZIP, giải nén, tạo tag `v0.9.8`, cài dependencies, kiểm tra JavaScript và build NSIS.
 5. Khi thành công, GitHub Releases sẽ có Setup.exe, `latest.yml` và `.blockmap`.
 
 ## Cấu hình cập nhật trong ứng dụng
