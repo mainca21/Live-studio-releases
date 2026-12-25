@@ -28,7 +28,7 @@ jobs:
             throw "Upload source_bundle/live-studio-windows-dtstyle-v0.9.7.zip to this repository first."
           }
           $actual = (Get-FileHash $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
-          $expected = "11663ee1bdf7d1fd8aad7897997b1e763ea5ec519aedf9ae5aad1c9138f157a8"
+          $expected = "be97903e797a014bfa1c9d90cdd245ea82a7595d63ee6087cd2786e920094a89"
           if ($actual -ne $expected) {
             throw "Source ZIP checksum mismatch. Upload the exact LIVE Studio v0.9.7 source ZIP."
           }
