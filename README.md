@@ -1,48 +1,63 @@
-# LIVE Studio — v0.10.5 Gift Effects Test & LITE Fix
+# LIVE Studio — v0.10.6 DT Creator Workspace · Gaming Pro Red
 
-Bản nâng cấp hệ thống hiệu ứng quà cho LIVE Studio Gaming Pro đỏ–đen.
+Bản thiết kế lại nhóm hiệu ứng quà tặng theo bố cục thư viện / sân khấu / bảng thiết lập, dựa trên 12 ảnh DT-STUDIO do người dùng cung cấp. Giao diện và code được viết riêng cho LIVE STUDIO; không sao chép thương hiệu, nội dung khóa gói hoặc mã nguồn DT-STUDIO.
 
-## Thay đổi v0.10.5
-- Thêm nút **Thử hiệu ứng đang chọn** và **Chạy thử cả 8 hiệu ứng**, không cần kết nối TikTok LIVE.
-- Hiệu ứng chính nhận luật theo Gift ID hoặc tên quà; ưu tiên Gift ID, tên khớp chính xác/chi tiết hơn được ưu tiên.
-- Chế độ LITE vẫn hiển thị thẻ quà tĩnh để streamer nhìn thấy quà, đồng thời tắt iframe URL, âm thanh và TTS.
-- Soundboard theo Gift ID/tên quà; lưu thư viện cục bộ.
-- Top 3 quà dựa trên bộ đếm tích lũy toàn phiên (số lượng + kim cương), không bị giới hạn bởi 35 sự kiện gần nhất.
-- LITE giữ tối đa một thẻ quà tĩnh; chế độ thường giới hạn tối đa 5 hiệu ứng đang chạy đồng thời.
-- URL effect chỉ nhận HTTPS; HTTP chỉ chấp nhận localhost; iframe dùng sandbox.
-- Thêm module Gift Engine thuần không phụ thuộc, có unit tests.
+## Giao diện v0.10.6
+- Thư viện hiệu ứng bên trái với tìm kiếm, phân nhóm và chọn công cụ.
+- Sân khấu preview trung tâm, chuyển đổi 1080×1920 / 1920×1080.
+- Bảng thiết lập bên phải với 4 tab: Cấu hình, Hiển thị, Âm thanh và Nâng cao.
+- Preview safe-zone để tránh khu vực mặt streamer.
+- Thiết lập pháo hoa theo ngưỡng kim cương, cấp tối đa, số rocket và kích thước nổ.
+- Thiết lập hũ quà, cây quà, côn trùng, cầu trượt, Troll, Top 3, Top 1 và lời chào.
+- Luật Gift ID ưu tiên tên quà; Troll hỗ trợ kịch bản theo Gift ID/tên quà.
+- Nút thử từng hiệu ứng, nút chạy thử đủ 8 kiểu và nút thử URL.
+- URL effect được kiểm tra HTTPS (HTTP chỉ cho localhost), iframe sandbox.
+- Soundboard cục bộ theo Gift ID/tên quà.
+- Các thiết lập lưu cục bộ theo từng phòng.
+- Không tích hợp OBS hoặc Browser Source.
+
+## Hành vi hiệu ứng và chế độ LITE
+- Khi có quà thật, LIVE STUDIO chạy kiểu hiệu ứng được chọn theo luật Gift ID/tên.
+- LITE vẫn hiển thị một thẻ quà tĩnh cho sự kiện thật, nhưng tắt TTS/âm thanh/URL effect và các hoạt ảnh nặng.
+- Các nút thử thủ công có thể chạy animation trong preview kể cả khi LITE bật.
+- Chế độ thường giới hạn số hiệu ứng quà đang chạy đồng thời (mặc định 5).
+- Preview có vùng an toàn và vị trí hiệu ứng; đây là preview nội bộ, chưa phải video output ghép trực tiếp vào TikTok.
 
 ## Kết quả kiểm thử
-- 8/8 kiểu hiệu ứng đã được kích hoạt trong Chromium mô phỏng và xác nhận animation riêng.
-- Luật Gift ID, URL HTTPS sandbox, chặn URL không an toàn, Soundboard theo Gift ID, Top 3 tích lũy toàn phiên: đạt.
-- Chế độ LITE giữ preview tĩnh và không phát âm thanh: đạt.
 - 10 bài test Node.js: đạt.
-- 207 ID HTML duy nhất; 183 tham chiếu DOM trong app.js không thiếu.
-- Kiểm tra cú pháp JavaScript server, client, desktop và gift engine: đạt.
+- JavaScript server, client, desktop main/preload: node --check đạt.
+- Chromium smoke test không có lỗi runtime.
+- 8/8 kiểu animation: đạt.
+- Luật Gift ID và kịch bản Troll theo Gift ID: đạt.
+- URL HTTPS sandbox và chặn URL không an toàn: đạt.
+- Soundboard tra cứu theo Gift ID trong môi trường mô phỏng: đạt.
+- LITE giữ preview tĩnh, không phát âm thanh khi có quà thật; nút demo vẫn phát animation: đạt.
+- Top 3 lấy tổng quà toàn phiên: đạt.
+- 267 ID HTML, không trùng; 234 tham chiếu DOM trong app.js đều có phần tử tương ứng.
+- CSS parse: đạt.
 
-## Upload source và build Setup.exe
+## Giới hạn cần thử nghiệm bằng LIVE thật
+- Chromium test dùng sự kiện mô phỏng. Cần kiểm tra Gift ID, combo và loại event từ connector trong phiên TikTok LIVE thật.
+- Soundboard đã thử trong browser mock; cần xác nhận IndexedDB lưu và nạp lại sau khi đóng/mở Windows app.
+- Hũ, cây, pháo hoa, côn trùng, Troll và cầu trượt đang là hiệu ứng DOM/CSS, chưa phải engine mô phỏng vật lý 3D.
+- Sân khấu hiện là preview nội bộ trong LIVE STUDIO, không phải nguồn hình được phát tới người xem TikTok.
+- Các công cụ AI/dịch/giọng Premium và Donate vẫn cần dịch vụ hoặc thông tin xác thực riêng.
+
+## Upload source và build Windows Setup.exe
 Upload source ZIP chính xác tại:
-`source_bundle/live-studio-windows-gaming-pro-v0.10.5.zip`
+source_bundle/live-studio-windows-gaming-pro-v0.10.6.zip
 
-1. Mở tab **Actions**.
-2. Chọn **Build and publish LIVE Studio for Windows**.
-3. Chọn **Run workflow** trên nhánh `main`.
-4. Workflow kiểm tra SHA-256 và version 0.10.5, cài dependencies, kiểm tra JavaScript, xác nhận `resources/app-update.yml`, build Setup.exe và upload lần lượt Setup.exe, blockmap, `latest.yml`.
-5. Bước cuối xác minh đủ cả ba asset trước khi báo thành công.
-
-## Giữ nguyên
-TikTok LIVE connector, Gaming Pro, Creator Toolkit, preview, Subathon, bảng xếp hạng, lệnh chat, milestones, TTS, dịch bình luận (nếu provider đã cấu hình), giveaway, poll và lucky wheel.
-Không tích hợp OBS/Browser Source.
-
-## Giới hạn kiểm thử
-Browser test dùng sự kiện mô phỏng, không kết nối tài khoản TikTok LIVE thật. Cần thử một phiên LIVE thật để xác nhận dữ liệu event và Gift ID do connector đang nhận ở tài khoản của bạn.
-Thư viện âm thanh được kiểm tra bằng mock IndexedDB ở môi trường test; cần xác nhận lưu/đọc sau khi cài trên Windows Electron.
+1. Mở tab Actions.
+2. Chọn Build and publish LIVE Studio for Windows.
+3. Chọn Run workflow trên nhánh main.
+4. Workflow kiểm tra SHA-256 và version 0.10.6, cài dependencies, kiểm tra JavaScript, xác nhận resources/app-update.yml, tạo Setup.exe, .blockmap, latest.yml.
+5. Workflow xác minh đủ cả ba asset trong Release trước khi báo thành công.
 
 ## Cập nhật tự động
-Trong app, GitHub owner: `mainca21`, Repository: `Live-studio-releases`.
-Bản cài cần public GitHub Release để tải cập nhật mà không nhúng token.
+Trong ứng dụng, GitHub owner: mainca21, Repository: Live-studio-releases.
+Ứng dụng sử dụng public GitHub Releases để tải cập nhật, không nhúng token vào ứng dụng.
 
 ## An toàn
-- Không commit `.env`, API key, token, cookie, thông tin đăng nhập TikTok hoặc dữ liệu LIVE riêng.
-- Chưa có code-signing certificate nên Windows SmartScreen có thể hiển thị cảnh báo.
+- Không đưa .env, API key, token, cookie, thông tin đăng nhập TikTok hoặc dữ liệu LIVE riêng lên repository.
+- Chưa có code-signing certificate nên Windows SmartScreen có thể cảnh báo nhà phát hành chưa xác minh.
 - Đây là công cụ cộng đồng độc lập, không phải ứng dụng chính thức của TikTok hay DT-STUDIO.
