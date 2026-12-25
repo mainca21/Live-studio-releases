@@ -1,71 +1,63 @@
-# LIVE Studio — v0.10.7 DT Creator Workspace · Gaming Pro Red
+# LIVE Studio — v0.10.8 · DT-inspired Creator Menu
 
-Bản thiết kế lại nhóm hiệu ứng quà tặng theo bố cục thư viện / sân khấu / bảng thiết lập, dựa trên 12 ảnh DT-STUDIO do người dùng cung cấp. Giao diện và code được viết riêng cho LIVE STUDIO; không sao chép thương hiệu, nội dung khóa gói hoặc mã nguồn DT-STUDIO.
+Bản nâng cấp menu và kiến trúc trang theo danh mục DT-STUDIO, viết riêng cho LIVE STUDIO Gaming Pro. Tham khảo các ảnh menu do người dùng cung cấp; không sao chép mã nguồn hoặc hệ thống gói khóa.
 
-## Giao diện v0.10.7
-- Thư viện hiệu ứng bên trái với tìm kiếm, phân nhóm và chọn công cụ.
-- Sân khấu preview trung tâm, chuyển đổi 1080×1920 / 1920×1080.
-- Bảng thiết lập bên phải với 4 tab: Cấu hình, Hiển thị, Âm thanh và Nâng cao.
-- Preview safe-zone để tránh khu vực mặt streamer.
-- Thiết lập pháo hoa theo ngưỡng kim cương, cấp tối đa, số rocket và kích thước nổ.
-- Thiết lập hũ quà, cây quà, côn trùng, cầu trượt, Troll, Top 3, Top 1 và lời chào.
-- Luật Gift ID ưu tiên tên quà; Troll hỗ trợ kịch bản theo Gift ID/tên quà.
-- Nút thử từng hiệu ứng, nút chạy thử đủ 8 kiểu và nút thử URL.
-- URL effect được kiểm tra HTTPS (HTTP chỉ cho localhost), iframe sandbox.
-- Soundboard cục bộ theo Gift ID/tên quà.
-- Các thiết lập lưu cục bộ theo từng phòng.
+## 15 khu vực điều hướng
+1. **Bảng tin Home** — phòng hiện tại, thống kê và feed sự kiện.
+2. **Kết Nối Live** — kết nối TikTok LIVE theo username và xem trạng thái.
+3. **Hiệu ứng 3D** — thư viện hiệu ứng, preview trung tâm, thiết lập theo Gift ID.
+4. **Chị Google** — TTS, giọng tiếng Việt, chào và cảm ơn tự động.
+5. **Công Cụ Live** — mục tiêu, Subathon, mini game, PK và Creator Toolkit.
+6. **Sound Board** — quản lý âm thanh theo Gift ID/tên quà bằng IndexedDB.
+7. **Nâng Cấp Gói** — trang thông tin Community và tính năng cần backend; chưa có thanh toán/license.
+8. **Cửa Hàng** — lựa chọn theme cục bộ, chưa có marketplace trực tuyến.
+9. **Kho Hiệu Ứng** — tổng hợp tài nguyên cục bộ, luật hiệu ứng và URL.
+10. **Test Quà** — giả lập Gift ID/tên/người tặng/số lượng/kim cương; không phát vào socket hay sửa thống kê LIVE.
+11. **Thống kê Stream** — bảng xếp hạng, KPI phiên và lịch sử xuất CSV/JSON.
+12. **Giới thiệu bạn bè** — sao chép lời mời và mở trang dự án; chưa có mã giới thiệu/thưởng.
+13. **Hướng Dẫn** — hướng dẫn kết nối, hiệu ứng, TTS, Sound Board, LITE và cập nhật.
+14. **Cài Đặt** — thông tin phòng, dữ liệu và cấu hình GitHub updater.
+15. **FAQ** — hướng xử lý lỗi thường gặp.
+
+## Kiến trúc giao diện
+- Một sidebar toàn ứng dụng, một topbar và một vùng nội dung chính.
+- Mỗi mục menu có một trang ứng dụng riêng; không lồng dashboard vào dashboard.
+- Trang Hiệu ứng 3D có thư viện / sân khấu / thiết lập theo ngữ cảnh.
+- Liên kết chuyển trang được định tuyến qua app pages, kể cả từ các nút nội bộ.
+- Chế độ Gaming Lite và TikTok LIVE connector được giữ lại.
 - Không tích hợp OBS hoặc Browser Source.
 
-## Hành vi hiệu ứng và chế độ LITE
-- Khi có quà thật, LIVE STUDIO chạy kiểu hiệu ứng được chọn theo luật Gift ID/tên.
-- LITE vẫn hiển thị một thẻ quà tĩnh cho sự kiện thật, nhưng tắt TTS/âm thanh/URL effect và các hoạt ảnh nặng.
-- Các nút thử thủ công có thể chạy animation trong preview kể cả khi LITE bật.
-- Chế độ thường giới hạn số hiệu ứng quà đang chạy đồng thời (mặc định 5).
-- Preview có vùng an toàn và vị trí hiệu ứng; đây là preview nội bộ, chưa phải video output ghép trực tiếp vào TikTok.
+## Tính minh bạch
+- Nâng cấp gói, marketplace trực tuyến và giới thiệu có thưởng chưa có backend. Các trang hiện chỉ hiển thị thông tin hoặc thao tác cục bộ.
+- Test Quà dùng dữ liệu mô phỏng, không giả làm sự kiện TikTok thật.
+- Preview hiệu ứng hiển thị bên trong LIVE STUDIO; chưa phải video output tới người xem TikTok.
+- Các dịch vụ AI cloud, dịch giọng nói, SePay webhook cần API/tài khoản/máy chủ riêng.
 
-## Kết quả kiểm thử
-- 10 bài test Node.js: đạt.
-- JavaScript server, client, desktop main/preload: node --check đạt.
-- Chromium smoke test không có lỗi runtime.
-- 8/8 kiểu animation: đạt.
-- Luật Gift ID và kịch bản Troll theo Gift ID: đạt.
-- URL HTTPS sandbox và chặn URL không an toàn: đạt.
-- Soundboard tra cứu theo Gift ID trong môi trường mô phỏng: đạt.
-- LITE giữ preview tĩnh, không phát âm thanh khi có quà thật; nút demo vẫn phát animation: đạt.
-- Top 3 lấy tổng quà toàn phiên: đạt.
-- 267 ID HTML, không trùng; 234 tham chiếu DOM trong app.js đều có phần tử tương ứng.
-- CSS parse: đạt.
-
-## Giới hạn cần thử nghiệm bằng LIVE thật
-- Chromium test dùng sự kiện mô phỏng. Cần kiểm tra Gift ID, combo và loại event từ connector trong phiên TikTok LIVE thật.
-- Soundboard đã thử trong browser mock; cần xác nhận IndexedDB lưu và nạp lại sau khi đóng/mở Windows app.
-- Hũ, cây, pháo hoa, côn trùng, Troll và cầu trượt đang là hiệu ứng DOM/CSS, chưa phải engine mô phỏng vật lý 3D.
-- Sân khấu hiện là preview nội bộ trong LIVE STUDIO, không phải nguồn hình được phát tới người xem TikTok.
-- Các công cụ AI/dịch/giọng Premium và Donate vẫn cần dịch vụ hoặc thông tin xác thực riêng.
-
-## Upload source và build Windows Setup.exe
+## Build Windows Setup.exe và cập nhật tự động
 Upload source ZIP chính xác tại:
-source_bundle/live-studio-windows-gaming-pro-v0.10.7.zip
+`source_bundle/live-studio-windows-gaming-pro-v0.10.8.zip`
 
-1. Mở tab Actions.
-2. Chọn Build and publish LIVE Studio for Windows.
-3. Chọn Run workflow trên nhánh main.
-4. Workflow kiểm tra SHA-256 và version 0.10.7, cài dependencies, kiểm tra JavaScript, xác nhận resources/app-update.yml, tạo Setup.exe, .blockmap, latest.yml.
-5. Workflow xác minh đủ cả ba asset trong Release trước khi báo thành công.
+1. Mở tab **Actions**.
+2. Chọn **Build and publish LIVE Studio for Windows**.
+3. Chọn **Run workflow** trên nhánh `main`.
+4. Workflow xác minh SHA-256 và version 0.10.8, cài dependencies, kiểm tra JavaScript, xác nhận `resources/app-update.yml`, build Setup.exe, blockmap và `latest.yml`.
+5. Workflow xác minh đủ ba asset trong GitHub Release trước khi báo thành công.
 
-## Cập nhật tự động
-Trong ứng dụng, GitHub owner: mainca21, Repository: Live-studio-releases.
-Ứng dụng sử dụng public GitHub Releases để tải cập nhật, không nhúng token vào ứng dụng.
+Ứng dụng dùng:
+- GitHub owner: `mainca21`
+- Repository: `Live-studio-releases`
+
+## Kiểm thử source v0.10.8
+- 14/14 bài kiểm thử Node.js: đạt.
+- JavaScript server, client, desktop main/preload: `node --check` đạt.
+- 15 mục menu ↔ 15 trang: khớp.
+- Một sidebar, một main workspace.
+- 306 ID HTML duy nhất, không trùng.
+- 256 tham chiếu ID tĩnh trong app.js, không thiếu.
+- 4 file CSS được phân tích, 0 lỗi cú pháp.
+- ZIP source không chứa `.env`, `node_modules`, dữ liệu LIVE hoặc build output.
 
 ## An toàn
-- Không đưa .env, API key, token, cookie, thông tin đăng nhập TikTok hoặc dữ liệu LIVE riêng lên repository.
-- Chưa có code-signing certificate nên Windows SmartScreen có thể cảnh báo nhà phát hành chưa xác minh.
-- Đây là công cụ cộng đồng độc lập, không phải ứng dụng chính thức của TikTok hay DT-STUDIO.
-
-## v0.10.7 — Sửa giao diện bị lồng
-- Trang Hiệu ứng quà tặng chuyển thành workspace độc lập trong vùng nội dung chính.
-- Giữ một sidebar điều hướng toàn ứng dụng; thư viện hiệu ứng là thanh công cụ theo ngữ cảnh của trang Hiệu ứng.
-- Khi mở Hiệu ứng quà, ẩn các phần Tổng quan không liên quan; chỉ giữ header gọn và workspace ba cột Thư viện / Sân khấu / Thiết lập.
-- Khi chuyển sang Tổng quan hoặc các mục khác, bố cục trang thường được khôi phục.
-- Giữ nguyên ID, handler, connector LIVE, preset, TTS, Soundboard và các luật Gift ID.
-- Đã kiểm tra 267 ID HTML không trùng, 234 tham chiếu DOM không thiếu, CSS parse và 10 test Node.js.
+- Không commit `.env`, API key, token, cookie hoặc thông tin đăng nhập TikTok.
+- Chưa có code-signing certificate; Windows SmartScreen có thể hiển thị cảnh báo.
+- Đây là dự án cộng đồng độc lập, không phải ứng dụng chính thức của TikTok hay DT-STUDIO.
