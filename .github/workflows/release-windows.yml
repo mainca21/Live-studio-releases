@@ -47,19 +47,19 @@ jobs:
           "APP_VERSION=$($package.version)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           Write-Host "Source ZIP verified; app version $($package.version)"
 
-      - name: Create version tag before publishing
+      - name: Create or reuse version tag
         shell: pwsh
         run: |
           $tag = "v$env:APP_VERSION"
           git fetch origin --tags
           $existing = git ls-remote --tags origin "refs/tags/$tag"
-          if ($existing) {
-            Write-Host "Tag $tag already exists; reusing it."
-          } else {
+          if (-not $existing) {
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git tag -a $tag -m "LIVE Studio $tag"
             git push origin $tag
+          } else {
+            Write-Host "Tag $tag already exists."
           }
 
       - name: Install dependencies
@@ -80,15 +80,100 @@ jobs:
           node --check desktop/preload.cjs
           Pop-Location
 
-      - name: Build and publish Windows installer and auto-update feed
+      - name: Build installer locally (do not publish from electron-builder)
         shell: pwsh
         run: |
           Push-Location $env:APP_PATH
-          npm run release:win
-          if ($LASTEXITCODE -ne 0) { throw "Windows release build failed." }
+          npx electron-builder --config electron-builder.config.cjs --win nsis --x64 --publish never
+          if ($LASTEXITCODE -ne 0) { throw "Windows build failed." }
+
+          $dist = Join-Path $env:APP_PATH "dist"
+          $sourceInstaller = Get-ChildItem $dist -Filter "*Windows-Setup.exe" | Select-Object -First 1
+          if (-not $sourceInstaller) { throw "Windows Setup.exe was not produced." }
+          $sourceBlockmap = Get-ChildItem $dist -Filter "*Windows-Setup.exe.blockmap" | Select-Object -First 1
+          if (-not $sourceBlockmap) { throw "Windows Setup.exe.blockmap was not produced." }
+
+          $installer = Join-Path $dist "LIVE-Studio-$env:APP_VERSION-Windows-Setup.exe"
+          $blockmap = "$installer.blockmap"
+          Copy-Item $sourceInstaller.FullName $installer -Force
+          Copy-Item $sourceBlockmap.FullName $blockmap -Force
+
+          $sha = [Security.Cryptography.SHA512]::Create()
+          try {
+            $sha512 = [Convert]::ToBase64String($sha.ComputeHash([IO.File]::ReadAllBytes($installer)))
+          } finally {
+            $sha.Dispose()
+          }
+          $size = (Get-Item $installer).Length
+          $releaseDate = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
+          $metadata = @"
+          version: $env:APP_VERSION
+          files:
+            - url: LIVE-Studio-$env:APP_VERSION-Windows-Setup.exe
+              sha512: $sha512
+              size: $size
+          path: LIVE-Studio-$env:APP_VERSION-Windows-Setup.exe
+          sha512: $sha512
+          releaseDate: '$releaseDate'
+          "@
+          Set-Content -Path (Join-Path $dist "latest.yml") -Value $metadata -Encoding utf8
+
+          "DIST_PATH=$dist" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "Prepared installer ($size bytes), blockmap and latest.yml."
           Pop-Location
+
+      - name: Ensure GitHub Release exists
+        shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_OWNER: ${{ github.repository_owner }}
-          GH_REPO: ${{ github.event.repository.name }}
-          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          $tag = "v$env:APP_VERSION"
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --repo $env:GITHUB_REPOSITORY --title "LIVE Studio $tag" --notes "LIVE Studio Windows release $tag."
+            if ($LASTEXITCODE -ne 0) { throw "Could not create GitHub Release $tag." }
+          }
+
+      - name: Upload Windows installer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $file = Join-Path $env:DIST_PATH "LIVE-Studio-$env:APP_VERSION-Windows-Setup.exe"
+          gh release upload "v$env:APP_VERSION" $file --repo $env:GITHUB_REPOSITORY --clobber
+          if ($LASTEXITCODE -ne 0) { throw "Failed to upload Windows installer." }
+
+      - name: Upload blockmap
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $file = Join-Path $env:DIST_PATH "LIVE-Studio-$env:APP_VERSION-Windows-Setup.exe.blockmap"
+          gh release upload "v$env:APP_VERSION" $file --repo $env:GITHUB_REPOSITORY --clobber
+          if ($LASTEXITCODE -ne 0) { throw "Failed to upload blockmap." }
+
+      - name: Upload auto-update metadata
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $file = Join-Path $env:DIST_PATH "latest.yml"
+          gh release upload "v$env:APP_VERSION" $file --repo $env:GITHUB_REPOSITORY --clobber
+          if ($LASTEXITCODE -ne 0) { throw "Failed to upload latest.yml." }
+
+      - name: Verify published release assets
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $assets = gh release view "v$env:APP_VERSION" --repo $env:GITHUB_REPOSITORY --json assets | ConvertFrom-Json
+          $names = @($assets.assets | ForEach-Object { $_.name })
+          $required = @(
+            "LIVE-Studio-$env:APP_VERSION-Windows-Setup.exe",
+            "LIVE-Studio-$env:APP_VERSION-Windows-Setup.exe.blockmap",
+            "latest.yml"
+          )
+          foreach ($name in $required) {
+            if ($names -notcontains $name) { throw "Release asset missing: $name" }
+            Write-Host "Verified release asset: $name"
+          }
