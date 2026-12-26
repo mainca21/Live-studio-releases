@@ -1,10 +1,10 @@
 # Upload source ZIP here once
 
 Upload the exact file:
-`live-studio-windows-subathon-v0.9.6.zip`
+`live-studio-windows-gaming-pro-v0.10.9.zip`
 
 The committed path must be:
-`source_bundle/live-studio-windows-subathon-v0.9.6.zip`
+`source_bundle/live-studio-windows-gaming-pro-v0.10.9.zip`
 
 Use the prepared ZIP from ChatGPT. Do not upload:
 - `.env` files
